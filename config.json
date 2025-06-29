@@ -1,0 +1,6 @@
+{
+  "db_name": "reco",
+  "user": "your_username",
+  "password": "your_password",
+  "backup_dir": "backups"
+}
