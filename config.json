@@ -1,6 +1,6 @@
 {
   "db_name": "reco",
-  "user": "your_username",
-  "password": "your_password",
-  "backup_dir": "backups"
+  "user": "root",
+  "password": "root@123",
+  "backup_dir": "H://My Drive//dumps"
 }

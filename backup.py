@@ -20,14 +20,26 @@ os.makedirs(BACKUP_DIR, exist_ok=True)
 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 backup_file = os.path.join(BACKUP_DIR, f"{DB_NAME}_{timestamp}.sql")
 
-# Run mysqldump
-dump_command = f"mysqldump -u {DB_USER} -p{DB_PASSWORD} {DB_NAME} > {backup_file}"
-exit_code = os.system(dump_command)
+# Run mysqldump using subprocess
+mysqldump_path = "mysqldump"  # Use just 'mysqldump' if it's in PATH
+dump_args = [
+    mysqldump_path,
+    "-u", DB_USER,
+    f"-p{DB_PASSWORD}",
+    DB_NAME
+]
 
-if exit_code == 0:
-    print(f"Backup successful: {backup_file}")
-else:
-    print("Backup failed!")
+try:
+    with open(backup_file, "w", encoding="utf-8") as f:
+        result = subprocess.run(dump_args, stdout=f, stderr=subprocess.PIPE, text=True)
+    if result.returncode == 0:
+        print(f"Backup successful: {backup_file}")
+    else:
+        print("Backup failed!")
+        print(result.stderr)
+        exit(1)
+except FileNotFoundError:
+    print("mysqldump not found. Please check your PATH or the mysqldump path in the script.")
     exit(1)
 
 # Delete older backups, keep only latest 5
