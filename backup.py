@@ -3,6 +3,8 @@ import json
 import subprocess
 from datetime import datetime
 import glob
+from googleapiclient.discovery import build
+from google.oauth2 import service_account
 
 # Load config
 with open('config.json') as f:
@@ -49,3 +51,18 @@ if len(backups) > 5:
     for old_backup in backups[5:]:
         os.remove(old_backup)
         print(f"Deleted old backup: {old_backup}")
+
+# After deleting old backups
+# Replace with your service account credentials file
+SERVICE_ACCOUNT_FILE = 'path/to/credentials.json'
+SCOPES = ['https://www.googleapis.com/auth/drive']
+
+def empty_drive_trash():
+    creds = service_account.Credentials.from_service_account_file(
+        SERVICE_ACCOUNT_FILE, scopes=SCOPES)
+    service = build('drive', 'v3', credentials=creds)
+    service.files().emptyTrash().execute()
+    print("Google Drive Trash emptied.")
+
+# Call this after deleting old backups
+empty_drive_trash()
